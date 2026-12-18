@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Text Summarizer</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #eef2ff;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px #00000015;
+        }
+
+        h1 {
+            text-align: center;
+            color: #263b80;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 18px 0 8px;
+        }
+
+        textarea, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        textarea {
+            height: 180px;
+            resize: vertical;
+        }
+
+        select {
+            background: white;
+        }
+
+        button {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+
+        .summarize {
+            width: 100%;
+            background: #263b80;
+            color: white;
+        }
+
+        .summarize:hover {
+            background: #17285f;
+        }
+
+        .secondary {
+            background: #e8ecf5;
+            color: #263b80;
+            margin-right: 8px;
+        }
+
+        #output {
+            min-height: 130px;
+            background: #f7f8fc;
+        }
+
+        #status {
+            margin-top: 15px;
+            text-align: center;
+            color: #263b80;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #888;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>AI Text Summarizer</h1>
+
+    <p class="description">
+        Convert long text into short and meaningful summaries using AI.
+    </p>
+
+    <label>Enter Your Text</label>
+
+    <textarea id="inputText"
+        placeholder="Paste your long paragraph here..."></textarea>
+
+    <label>Select Summary Length</label>
+
+    <select id="length">
+        <option value="Short">Short</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Long">Long</option>
+    </select>
+
+    <button class="summarize" id="summarizeBtn"
+        onclick="summarizeText()">
+        Generate Summary
+    </button>
+
+    <label>Generated Summary</label>
+
+    <textarea id="output" readonly
+        placeholder="Your summary will appear here..."></textarea>
+
+    <button class="secondary" onclick="copySummary()">
+        Copy Summary
+    </button>
+
+    <button class="secondary" onclick="clearText()">
+        Clear
+    </button>
+
+    <p id="status"></p>
+
+    <div class="footer">
+        Powered by Python | Flask | Hugging Face | DistilBART
+    </div>
+
+</div>
+
+<script>
+
+async function summarizeText() {
+
+    const text = document.getElementById("inputText").value;
+    const length = document.getElementById("length").value;
+    const output = document.getElementById("output");
+    const status = document.getElementById("status");
+    const button = document.getElementById("summarizeBtn");
+
+    if (!text.trim()) {
+        status.textContent = "Please enter some text!";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Generating...";
+    status.textContent = "AI is processing your text...";
+    output.value = "";
+
+    try {
+
+        const response = await fetch("/summarize", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                text: text,
+                length: length
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Something went wrong");
+        }
+
+        output.value = data.summary;
+        status.textContent = "Summary generated successfully!";
+
+    } catch (error) {
+
+        status.textContent = "Error: " + error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Generate Summary";
+
+    }
+}
+
+function copySummary() {
+
+    const output = document.getElementById("output");
+    const status = document.getElementById("status");
+
+    if (!output.value) {
+        status.textContent = "No summary available!";
+        return;
+    }
+
+    navigator.clipboard.writeText(output.value);
+    status.textContent = "Summary copied successfully!";
+
+}
+
+function clearText() {
+
+    document.getElementById("inputText").value = "";
+    document.getElementById("output").value = "";
+    document.getElementById("status").textContent = "";
+
+}
+
+</script>
+
+</body>
+</html>
